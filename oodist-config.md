@@ -13,7 +13,7 @@ my %oodist = (
     tests    => \%test_options,
     release  => \%release_options,
     raw      => \%raw_release_options,
-    generate => [ \%format, ... ],
+    generate => [ \%format, \%export, ... ],
 );
 
 WriteMakefile
@@ -89,4 +89,59 @@ When missing, tests will never be run during the release process.  There are no 
 ```
 The directory where to <code>publish</code> the built distribution, to be uploaded to PAUSE.  When the directory does not yet exist, it is created. The distribution file is named <code>$dist-$version.tar.gz</code>.
 
-You may provide the filename of a pre-produced README file, which will be added to the distribution. 
+You may provide the filename of a pre-produced README file, which will be added to the distribution.
+
+## Raw release configuration (optional)
+
+```perl
+    raw  => {                                  #O Keep development sources as package
+        publish      => "$publish/raw",        #  where a $dist-$version-raw.tar.gz is produced
+    },
+```
+When configured, the release process will create an archive in the <code>publish</code> directory, which contains the content of <code>MANIFEST</code> and <code>MANIFEST.extra</code>.  The name of this file is <code>$dist-$version-raw.tar.gz</code>.
+
+When you use a version control system, then this archive is not adding anything.  This option is just backwards compatibility with
+the time before git/github.
+    raw      => \%raw_release_options,
+
+## Generate format POD
+```perl
+    generate => [
+      { format       => 'pod3',
+        podtail      => 'PODTAIL.txt',
+      },
+    ]
+```
+Documentation is extracted from the source pm-files, and then reformatted into plain POD included in the distribution.  The pod files are converted into manual-pages on the destination system. At the moment, there are three ways to generate the POD, which are actually producing close to the same output.
+
+The podtail file is a template which is added to each produced pod file.  It contains copyright statements and any other chapter you like.  A long list of variables (not documented here yet) can be filled in.
+
+## Generate format HTML
+```perl
+    generate => [
+     { format       => 'html',
+        webpages     => "$publish/html",        # where the pages are created
+        templates    => './html',               # templates to be used
+        docroot      => '/oodoc/html',          # the root for each generated website link
+        publish      => "$publish/htmlpkg",     # where a $dist-$version-html.tar.gz is produced
+        stylesheet   =>'/oodoc/html/oodoc.css', # use the generic style sheet (under docroot)
+      }, ]
+```
+Produce static pages with the documentation, plus a <code>jump.cgi</code> website script to handle links.  The <code>docroot</code>
+usually is the default <code>/</code>.  Without <code>publish</code> directory, that pacakge is not produced.
+
+To start, you need to copy the <code>html/</code> sub=directory of the OODoc distribution, and adapt it to your needs.
+
+## Generate export
+```perl
+    generate => [
+      { export       => 'website',             # Name of export
+        serializer   => 'json',                # Serializer to produce export
+        markup       => 'html',                # markup to be used for the output texts
+        publish      => "$publish/doctree",    # where the $dist-$version-$name.json will be produced
+        include_manuals => undef,              # array of package prefixes
+      },
+```
+When you create an export of the parsed documentation, you can use the <code>--exports</code> or <code>--export $name</code> to <code>oodist</code>.  The output is generated in the C<publish> directory (default the current directory).  You may specify an ARRAY of manuals which are to be included in the result.
+
+At the moment, only serializer <code>json</code> with texts in markup <code>html</code> is implemented.

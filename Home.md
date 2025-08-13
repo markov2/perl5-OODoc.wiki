@@ -7,7 +7,7 @@ This distribution comes with two faces:
 ## The oodist script
 
 The (complex) configuration for oodist is read from <code>MYMETA.json</code>.  To get it there, you need to add it to the
-<code>Makefile.PL<code> and then run <code>make</code>.
+<code>Makefile.PL</code> and then run <code>make</code>.
 
 To start with using OODoc for your project with use of oodist, take the following steps:
   1. edit Makefile.PL

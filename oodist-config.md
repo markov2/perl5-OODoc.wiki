@@ -77,7 +77,7 @@ a package with the same name.
 
 The <code>pmhead</code> can refer to a file which contains the template for data to be headed to the top of each pm-file which had its documentation script.  Quite some meta-data is provided for your template, currently undocumented.  There is a good default.
 
-### Specific for the "markov" parser
+### specific for the "markov" parser
 
 The parser will simplify your syntax a bit, by automatically wrapping some words in "C<>".  Also, it knows which call parameters you
 use, so it will automatically wrap them in "P<>".  It cannot safely detect option names, so you must wrap them in "P<>" yourself.

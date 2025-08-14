@@ -63,6 +63,11 @@ Each included distribution needs to support OODoc v3.
         ],
         pmhead       => 'PMHEAD.txt',          # lines to add to each stripped pm file
         select       => undef,                 # filter filenames, default pod's and pm's in lib/
+
+        # Passed to OODoc::Parser::Markov->finalizeManual()
+        skip_auto_p  => 0,                     # do not automatically mark call parameters
+        skip_auto_m  => 0,                     # do not automatically link packages
+        wrap_c    => [ qw/undef true false/ ]  # which words to automatically wrap in C<>
     },
 ```
 <code>skip_links</code> is a list of packages which will have a manual
@@ -71,6 +76,13 @@ as well.  For instance, XML::LibXML has many manual-pages without
 a package with the same name.
 
 The <code>pmhead</code> can refer to a file which contains the template for data to be headed to the top of each pm-file which had its documentation script.  Quite some meta-data is provided for your template, currently undocumented.  There is a good default.
+
+### Specific for the "markov" parser
+
+The parser will simplify your syntax a bit, by automatically wrapping some words in "C<>".  Also, it knows which call parameters you
+use, so it will automatically wrap them in "P<>".  It cannot safely detect option names, so you must wrap them in "P<>" yourself.
+Package names found in the text (presuming they contain at least on "::" separator) will be linked automatically as well.
+The manual page of OODoc::Parser::Markov section DETAILS gives the full story.
 
 ## Test configuration (optional)
 
@@ -140,7 +152,7 @@ To start, you need to copy the <code>html/</code> sub=directory of the OODoc dis
         markup       => 'html',                # markup to be used for the output texts
         publish      => "$publish/doctree",    # where the $dist-$version-$name.json will be produced
         include_manuals => undef,              # array of package prefixes
-      },
+      }, ],
 ```
 When you create an export of the parsed documentation, you can use the <code>--exports</code> or <code>--export $name</code> to <code>oodist</code>.  The output is generated in the C<publish> directory (default the current directory).  You may specify an ARRAY of manuals which are to be included in the result.
 
